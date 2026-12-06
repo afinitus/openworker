@@ -81,8 +81,9 @@ export function totalTokens(u: SessionUsage): number {
 /** 980 → "980", 12_400 → "12.4k", 982_000 → "982k", 1_240_000 → "1.24M". */
 export function formatTokens(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return "0";
-  if (n < 1000) return String(Math.round(n));
-  if (n < 1_000_000) {
+  // Cut-offs sit where rounding carries over, so 999_600 reads "1M", not "1000k".
+  if (n < 999.5) return String(Math.round(n));
+  if (n < 999_500) {
     const k = n / 1000;
     return (k < 100 ? k.toFixed(1).replace(/\.0$/, "") : String(Math.round(k))) + "k";
   }
