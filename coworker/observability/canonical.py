@@ -25,7 +25,14 @@ def _number(x: Any) -> str:
     if x == 0:
         return "0"
     if x == int(x) and abs(x) < 1e21:
-        return str(int(x))
+        r = repr(x)
+        if "e" not in r:
+            return str(int(x))
+        # From 1e16 up, ECMAScript pads the shortest digits with zeros; str(int(x)) would
+        # print the float's exact binary value (5.110326768814755e16 -> ...552, not ...550).
+        mant, exp = r.split("e")
+        digits = mant.lstrip("-").replace(".", "")
+        return ("-" if x < 0 else "") + digits + "0" * (int(exp) + 1 - len(digits))
     r = repr(x)  # shortest round-trip digits, as ECMAScript writes them
     if "e" in r:
         mant, exp = r.split("e")
