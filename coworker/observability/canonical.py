@@ -29,6 +29,11 @@ def _number(x: Any) -> str:
     r = repr(x)  # shortest round-trip digits, as ECMAScript writes them
     if "e" in r:
         mant, exp = r.split("e")
+        if -7 < int(exp) < 0:
+            # ECMAScript writes 1e-6 <= |x| < 1e-4 in plain decimal, where repr uses an exponent.
+            neg = mant.startswith("-")
+            digits = mant.lstrip("-").replace(".", "")
+            return ("-" if neg else "") + "0." + "0" * (-int(exp) - 1) + digits
         sign = "-" if exp.startswith("-") else "+"
         return f"{mant}e{sign}{int(exp.lstrip('+-'))}"
     return r
