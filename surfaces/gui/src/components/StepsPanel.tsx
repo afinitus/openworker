@@ -46,9 +46,9 @@ export { formatDuration };
 
 /** A moment in the turn as the mock writes it: 00:52.1 */
 function clock(ms: number): string {
-  const v = Math.max(0, ms);
-  const m = Math.floor(v / 60_000);
-  const s = (v % 60_000) / 1000;
+  const v = Math.round(Math.max(0, ms) / 100);  // tenths of a second, so 59.96s reads 01:00.0, not 00:60.0
+  const m = Math.floor(v / 600);
+  const s = (v % 600) / 10;
   return `${String(m).padStart(2, "0")}:${s.toFixed(1).padStart(4, "0")}`;
 }
 
